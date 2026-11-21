@@ -31,6 +31,7 @@ function main()
     $region = 'us';
     $locale = 'enUS';
     $listfile = '';
+    $ignoringErrors = false;
 
     $shortOpts = 'o:c:p:r:l:f:w:hi';
     $longOpts = [
@@ -55,6 +56,7 @@ function main()
                 return 0;
             case 'i':
             case 'ignore':
+                $ignoringErrors = true;
                 CASC\DataSource::ignoreErrors(true);
                 break;
             case 'o':
@@ -173,7 +175,11 @@ function main()
         $httpStats['connections'], $httpStats['connections'] == 1 ? '' : 's',
         $httpStats['requests'], $httpStats['requests'] == 1 ? '' : 's');
 
-    return $successCount > 0 ? 1 : 0;
+    if ($successCount > 0 || $ignoringErrors) {
+        return 0;
+    }
+
+    return 1;
 }
 
 function printHelp($cachePath) {
